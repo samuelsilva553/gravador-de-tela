@@ -11,8 +11,8 @@ android {
         applicationId = "com.gravador.tela"
         minSdk = 29
         targetSdk = 34
-        versionCode = 3
-        versionName = "3.0"
+        versionCode = 4
+        versionName = "4.0"
     }
 
     // Chave fixa dentro do repositório: todo build sai assinado igual,

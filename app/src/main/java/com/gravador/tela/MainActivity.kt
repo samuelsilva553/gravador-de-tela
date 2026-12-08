@@ -42,7 +42,7 @@ class MainActivity : Activity() {
     private val ticker = object : Runnable {
         override fun run() {
             render()
-            handler.postDelayed(this, 250L)
+            handler.postDelayed(this, 500L)
         }
     }
 
@@ -66,6 +66,11 @@ class MainActivity : Activity() {
     private lateinit var swVib: Switch
 
     private var audioWanted = 0
+    private var lastRenderedState = -1
+    private var lastRenderedStatus = ""
+    private var lastRenderedTimer = ""
+    private var lastRenderedUri: String? = null
+    private var lastRenderedName = ""
 
     private companion object {
         const val REQ_PERM = 10
@@ -295,6 +300,14 @@ class MainActivity : Activity() {
         }
         col.addView(hero, lp(20))
 
+        // Acesso direto ao editor, separado das configurações do gravador.
+        col.addView(
+            card("EDIÇÃO DE VÍDEO",
+                txt("Corte trechos dos seus vídeos sem alterar o arquivo original.", 13f, SUB).apply { layoutParams = lp(6) },
+                pill("Abrir editor de vídeo", true) { startActivity(Intent(this, VideoEditorActivity::class.java)) }
+            ), lp(14)
+        )
+
         // áudio
         cAudio = Choice("audio", listOf("Sem áudio", "Microfone", "Som interno", "Interno + Mic"), 2, 2) {
             updateGainBoxes(it)
@@ -399,40 +412,29 @@ class MainActivity : Activity() {
 
     private fun render() {
         val st = RecorderService.state
-        val active = st == RecorderService.S_COUNT || st == RecorderService.S_REC ||
-            st == RecorderService.S_PAUSE
-        recBtn.active = active
-        recBtn.alpha = if (st == RecorderService.S_SAVE) 0.5f else 1f
-        pauseBtn.visibility =
-            if (st == RecorderService.S_REC || st == RecorderService.S_PAUSE) View.VISIBLE else View.INVISIBLE
-        pauseBtn.setImageResource(if (st == RecorderService.S_PAUSE) R.drawable.ic_play else R.drawable.ic_pause)
-
-        when (st) {
-            RecorderService.S_COUNT -> {
-                timerTv.text = RecorderService.countLeft.toString()
-                statusTv.text = "Começando… abra o app que quer gravar"
-            }
-            RecorderService.S_REC -> {
-                timerTv.text = fmt(RecorderService.elapsedMs())
-                statusTv.text = "Gravando"
-            }
-            RecorderService.S_PAUSE -> {
-                timerTv.text = fmt(RecorderService.elapsedMs())
-                statusTv.text = "Pausado"
-            }
-            RecorderService.S_SAVE -> {
-                timerTv.text = fmt(RecorderService.elapsedMs())
-                statusTv.text = "Salvando vídeo…"
-            }
-            else -> {
-                timerTv.text = "00:00"
-                statusTv.text = RecorderService.lastMessage ?: "Pronto para gravar"
-            }
+        val active = st == RecorderService.S_COUNT || st == RecorderService.S_REC || st == RecorderService.S_PAUSE
+        if (st != lastRenderedState) {
+            recBtn.active = active
+            recBtn.alpha = if (st == RecorderService.S_SAVE) 0.5f else 1f
+            pauseBtn.visibility = if (st == RecorderService.S_REC || st == RecorderService.S_PAUSE) View.VISIBLE else View.INVISIBLE
+            pauseBtn.setImageResource(if (st == RecorderService.S_PAUSE) R.drawable.ic_play else R.drawable.ic_pause)
+            lastRenderedState = st
         }
-
-        val u = prefs().getString("last_uri", null)
-        lastCard.visibility = if (u == null) View.GONE else View.VISIBLE
-        lastName.text = prefs().getString("last_name", "") ?: ""
+        val timer: String
+        val status: String
+        when (st) {
+            RecorderService.S_COUNT -> { timer = RecorderService.countLeft.toString(); status = "Começando… abra o app que quer gravar" }
+            RecorderService.S_REC -> { timer = fmt(RecorderService.elapsedMs()); status = "Gravando" }
+            RecorderService.S_PAUSE -> { timer = fmt(RecorderService.elapsedMs()); status = "Pausado" }
+            RecorderService.S_SAVE -> { timer = fmt(RecorderService.elapsedMs()); status = "Salvando vídeo…" }
+            else -> { timer = "00:00"; status = RecorderService.lastMessage ?: "Pronto para gravar" }
+        }
+        if (timer != lastRenderedTimer) { timerTv.text = timer; lastRenderedTimer = timer }
+        if (status != lastRenderedStatus) { statusTv.text = status; lastRenderedStatus = status }
+        val uri = prefs().getString("last_uri", null)
+        val name = prefs().getString("last_name", "") ?: ""
+        if (uri != lastRenderedUri) { lastCard.visibility = if (uri == null) View.GONE else View.VISIBLE; lastRenderedUri = uri }
+        if (name != lastRenderedName) { lastName.text = name; lastRenderedName = name }
     }
 
     // ------------------------------------------------------------ ações
