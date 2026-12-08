@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gravador De Tela</string>
+    <string name="canal">Gravação de tela</string>
+    <string name="parar">Parar</string>
+    <string name="pausar">Pausar</string>
+    <string name="retomar">Retomar</string>
+    <string name="gravando">Gravando…</string>
+    <string name="pausado">Pausado</string>
+    <string name="salvando">Salvando vídeo…</string>
+    <string name="preparando">Preparando…</string>
+    <string name="comeca_em">Começa em %1$d s</string>
+    <string name="salvo">Vídeo salvo em Filmes/GravadorDeTela</string>
+    <string name="cancelado">Gravação cancelada</string>
+    <string name="erro_curto">Gravação muito curta, nada foi salvo</string>
+    <string name="erro_iniciar">Erro ao gravar</string>
+</resources>
